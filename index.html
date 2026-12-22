@@ -42,11 +42,17 @@
                     </svg>
                 </a>
             </div>
+            <p class="site-status" id="siteStatus" data-state="loading">
+                <span class="site-status-dot" aria-hidden="true"></span>
+                <span id="siteStatusText">正在检查主站状态</span>
+            </p>
         </main>
 
         <footer class="footer">
             <div class="footer-links" aria-label="页脚快捷入口">
                 <button type="button" class="footer-link-btn" data-popup="dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16" /><path d="m8 14 3.5-4 3 2.5L20 7" /></svg>数据看板</button>
+                <span class="footer-divider" aria-hidden="true"></span>
+                <a class="footer-link-btn" href="https://status.bitshare.com.cn/" target="_blank" rel="noopener noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>运行状态</a>
                 <span class="footer-divider" aria-hidden="true"></span>
                 <button type="button" class="footer-link-btn" data-popup="contact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" /></svg>联系我们</button>
             </div>
@@ -108,6 +114,55 @@
     </script>
 
     <script src="dashboard-data.js"></script>
+
+    <script>
+        const STATUS_API = 'https://status.bitshare.com.cn/status';
+        const STATUS_TEXT = {
+            up: '主站运行正常',
+            unstable: '主站连接有波动',
+            down: '主站线路异常，可先用备用站点',
+            unknown: '暂时无法获取主站状态'
+        };
+
+        function renderSiteStatus(data) {
+            const state = Object.hasOwn(STATUS_TEXT, data?.status) ? data.status : 'unknown';
+            let text = STATUS_TEXT[state];
+            if (data?.checkedAt) {
+                const time = new Date(data.checkedAt).toLocaleString('zh-CN', {
+                    timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+                });
+                text += ` · ${time}`;
+            }
+
+            const el = document.getElementById('siteStatus');
+            const textEl = document.getElementById('siteStatusText');
+            el.dataset.state = state;
+            if (textEl.textContent !== text) textEl.textContent = text;
+        }
+
+        async function refreshSiteStatus() {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8000);
+            try {
+                const response = await fetch(STATUS_API, { cache: 'no-store', signal: controller.signal });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                renderSiteStatus(await response.json());
+            } catch {
+                renderSiteStatus(null);
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        refreshSiteStatus();
+        setInterval(() => {
+            if (!document.hidden) refreshSiteStatus();
+        }, 60000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) refreshSiteStatus();
+        });
+    </script>
 
     <script>
         const infoModal = document.getElementById('info-modal');
