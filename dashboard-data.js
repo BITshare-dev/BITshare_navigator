@@ -1,10 +1,10 @@
 window.BITSHARE_DASHBOARD_DATA = {
-    "generatedAt": "2026-12-30 02:00:15 +08:00",
+    "generatedAt": "2026-12-31 02:00:14 +08:00",
     "timezone": "Asia/Shanghai",
-    "runningDays": 252,
+    "runningDays": 253,
     "totals": {
-        "visits": 91332,
-        "downloads": 1978440
+        "visits": 92062,
+        "downloads": 1994326
     },
     "daily": [
         {
@@ -1264,8 +1264,13 @@ window.BITSHARE_DASHBOARD_DATA = {
         },
         {
             "day": "2026-12-29",
-            "visits": 877,
-            "downloads": 11715
+            "visits": 886,
+            "downloads": 11719
+        },
+        {
+            "day": "2026-12-30",
+            "visits": 721,
+            "downloads": 15882
         }
     ]
 };
